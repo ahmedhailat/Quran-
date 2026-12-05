@@ -7,10 +7,12 @@ import type { AppRouter } from "../../../server/routers";
 
 export const trpc = createTRPCReact<AppRouter>();
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "");
+
 export function TRPCProvider({ children }: PropsWithChildren) {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, retry: 1 } } }));
   const [client] = useState(() => trpc.createClient({
-    links: [httpBatchLink({ url: "/api/trpc", transformer: superjson })],
+    links: [httpBatchLink({ url: apiBaseUrl ? `${apiBaseUrl}/api/trpc` : "/api/trpc", transformer: superjson })],
   }));
 
   return <trpc.Provider client={client} queryClient={queryClient}>

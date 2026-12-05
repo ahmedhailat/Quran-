@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { appRouter } from "./routers";
-import type { TrpcContext } from "./_core/context";
+import { appRouter } from "./server/routers";
+import type { TrpcContext } from "./server/_core/context";
 
 const mocks = vi.hoisted(() => ({
   getProgressStats: vi.fn(),
 }));
 
-vi.mock("./db", () => ({
+vi.mock("./server/db", () => ({
   getProgressStats: mocks.getProgressStats,
   createRecitationSession: vi.fn(),
   getRecentAttempts: vi.fn(),
@@ -45,7 +45,10 @@ describe("quran.progress", () => {
     expect(result).toMatchObject({ totalAttempts: 0, reviewedVerses: 0, averageScore: null, activeSurahs: [], difficultVerses: [] });
   });
 
-  it("rejects anonymous access", async () => {
-    await expect(appRouter.createCaller({ ...baseContext, user: null }).quran.progress()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  it("returns a private empty zero-state for anonymous visitors", async () => {
+    mocks.getProgressStats.mockClear();
+    const result = await appRouter.createCaller({ ...baseContext, user: null }).quran.progress();
+    expect(mocks.getProgressStats).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ totalAttempts: 0, reviewedVerses: 0, averageScore: null, activeSurahs: [], difficultVerses: [] });
   });
 });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { appRouter } from "./routers";
-import type { TrpcContext } from "./_core/context";
+import { appRouter } from "./server/routers";
+import type { TrpcContext } from "./server/_core/context";
 
 const mocks = vi.hoisted(() => ({
   transcribeArabicAudio: vi.fn(),
@@ -11,10 +11,10 @@ const mocks = vi.hoisted(() => ({
 }));
 const { transcribeArabicAudio, storagePut, saveRecitationAttempt, updateSessionAyah } = mocks;
 
-vi.mock("./whisper", () => ({ transcribeArabicAudio: mocks.transcribeArabicAudio }));
-vi.mock("./storage", () => ({ storagePut: mocks.storagePut }));
-vi.mock("./tajweed", () => ({ evaluateTajweed: mocks.evaluateTajweed }));
-vi.mock("./db", () => ({
+vi.mock("./server/whisper", () => ({ transcribeArabicAudio: mocks.transcribeArabicAudio }));
+vi.mock("./server/storage", () => ({ storagePut: mocks.storagePut }));
+vi.mock("./server/tajweed", () => ({ evaluateTajweed: mocks.evaluateTajweed }));
+vi.mock("./server/db", () => ({
   createRecitationSession: vi.fn(),
   getRecentAttempts: vi.fn(),
   saveRecitationAttempt: mocks.saveRecitationAttempt,
