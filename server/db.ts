@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2";
 import {
   InsertUser,
   recitationAttempts,
@@ -10,10 +11,29 @@ import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
+function getMysqlConnectionOptions(databaseUrl: string) {
+  const url = new URL(databaseUrl);
+  if (url.protocol !== "mysql:" && url.protocol !== "mysql2:") {
+    throw new Error("DATABASE_URL must use the mysql:// protocol");
+  }
+
+  return {
+    host: url.hostname,
+    port: Number(url.port || 4000),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: decodeURIComponent(url.pathname.replace(/^\/+/, "")),
+    ssl: { minVersion: "TLSv1.2" as const },
+    waitForConnections: true,
+    connectionLimit: 5,
+    enableKeepAlive: true,
+  };
+}
+
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _db = drizzle(mysql.createPool(getMysqlConnectionOptions(process.env.DATABASE_URL)));
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
